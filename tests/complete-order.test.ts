@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prismaMock, resetPrismaMock } from './helpers/prisma'
 import { revalidatePathMock } from './helpers/next-cache'
 
@@ -21,9 +21,16 @@ function formWith(orderId: string) {
 }
 
 describe('completeOrder', () => {
+  let consoleError: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     resetPrismaMock()
     revalidatePathMock.mockReset()
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    consoleError.mockRestore()
   })
 
   it('actualiza el pedido y revalida con un id valido', async () => {
@@ -53,12 +60,11 @@ describe('completeOrder', () => {
   })
 
   it('no revalida si prisma falla', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     prismaMock.order.update.mockRejectedValue(new Error('fallo'))
 
     await completeOrder(formWith('3'))
 
+    expect(prismaMock.order.update).toHaveBeenCalledTimes(1)
     expect(revalidatePathMock).not.toHaveBeenCalled()
-    consoleError.mockRestore()
   })
 })

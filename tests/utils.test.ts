@@ -11,10 +11,10 @@ describe('getImagePath', () => {
     expect(getImagePath('latte')).toBe('/products/latte.jpg')
   })
 
-  // Comportamiento actual: solo comprueba el prefijo, así que un dominio
-  // que empieza igual que el de Cloudinary también se acepta.
-  it('acepta hoy un host que solo comparte prefijo con Cloudinary', () => {
+  // Defecto conocido: getImagePath solo compara el prefijo y acepta este host.
+  // it.fails pasa mientras el defecto exista y avisa cuando se corrija en src.
+  it.fails('no deberia aceptar un host que solo comparte prefijo con Cloudinary', () => {
     const url = 'https://res.cloudinary.com.evil.com/x.jpg'
-    expect(getImagePath(url)).toBe(url)
+    expect(getImagePath(url)).not.toBe(url)
   })
 })
