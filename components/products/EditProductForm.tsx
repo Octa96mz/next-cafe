@@ -1,6 +1,7 @@
 "use client"
 
 import { ProductSchema } from "@/src/schema"
+import { readProductForm } from "@/src/utils/product-form"
 import { toast } from "react-toastify"
 import { useRouter } from "next/navigation"
 import { updateProduct } from "@/actions/update-product-action"
@@ -14,12 +15,7 @@ export default function EditProductForm({ Children }: { Children: React.ReactNod
     const id = +params.id!
 
     const handleSubmit = async (formData: FormData) => {
-        const data = {
-            name: formData.get('name'),
-            price: formData.get('price'),
-            categoryId: formData.get('categoryId'),
-            image: formData.get('image')
-        }
+        const data = readProductForm(formData)
         const result = ProductSchema.safeParse(data)
         if (!result.success) {
             result.error.issues.forEach(issue => {
@@ -28,7 +24,7 @@ export default function EditProductForm({ Children }: { Children: React.ReactNod
             return
         }
 
-        const response = await updateProduct(result.data, id)
+        const response = await updateProduct(data, id)
         if (response?.errors) {
             response.errors.forEach(issue => {
                 toast.error(issue.message)

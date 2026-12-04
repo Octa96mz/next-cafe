@@ -24,16 +24,16 @@ export const useStore = create<Store>((set, get) => ({
             order =get().order.map(item => item.id === product.id ?{
                 ...item,
                 quantity: item.quantity +1,
-                subtotal: item.price * (item.quantity +1)
+                subtotal: item.priceCents * (item.quantity +1)
             }: item)
-            
+
         }else{
             
               order = [  ...get().order,
                 {
                     ...data,
                     quantity: 1,
-                    subtotal: 1 * product.price
+                    subtotal: 1 * product.priceCents
                 }
             ]
             
@@ -49,7 +49,7 @@ export const useStore = create<Store>((set, get) => ({
             order: state.order.map(item => item.id === id ?{
                 ...item,
                 quantity: item.quantity +1,
-                subtotal: item.price * (item.quantity +1)
+                subtotal: item.priceCents * (item.quantity +1)
             }: item)
         }))
     },
@@ -57,7 +57,7 @@ export const useStore = create<Store>((set, get) => ({
         const order = get().order.map(item => item.id === id ?{
             ...item,
             quantity: item.quantity -1,
-            subtotal: item.price * (item.quantity -1)
+            subtotal: item.priceCents * (item.quantity -1)
         } : item)
 
     set(() => ({

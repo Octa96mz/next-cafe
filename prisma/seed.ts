@@ -1,31 +1,20 @@
-import { categories}  from "./data/categories";
-import {products} from "./data/products";
 import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { seedDatabase } from "./data/seed-database";
+import { assertSeedAllowed } from "./data/seed-guard";
 
 async function main() {
-  try{
-    await prisma.category.createMany({
-      data: categories
-    });
-    await prisma.product.createMany({
-      data: products
-    });
-  } catch (error) {
-    console.error("Error seeding data:", error);
+  const target = assertSeedAllowed(process.env);
+  console.log(`Se van a borrar los datos de la base ${target.database} en ${target.host}`);
+
+  const prisma = new PrismaClient();
+  try {
+    await seedDatabase(prisma);
   } finally {
     await prisma.$disconnect();
   }
 }
 
-
-main()
-  .then(async () => {
-    await prisma.$disconnect();
-  })
-  .catch(async (e) => {
-    console.error(e);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : "Error en el seed");
+  process.exitCode = 1;
+});

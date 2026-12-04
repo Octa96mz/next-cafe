@@ -6,6 +6,8 @@ import ProductPagination from "@/components/products/ProductPagination";
 import Link from 'next/link';
 import ProductSearchForm from '@/components/products/ProductSearchForm';
 
+export const dynamic = "force-dynamic"
+
 
 async function productCount() {
     return await prisma.product.count()

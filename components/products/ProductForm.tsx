@@ -1,4 +1,5 @@
 import { prisma } from "@/src/lib/prisma"
+import { centsToInput } from "@/src/utils"
 import ImageUpload from "./ImageUpload"
 import { Product } from "@prisma/client"
 
@@ -41,7 +42,7 @@ export default async function ProductForm({product}: ProductFormProps) {
                     name="price"
                     className="block w-full p-3 bg-slate-100"
                     placeholder="Precio Producto"
-                    defaultValue={product?.price}
+                    defaultValue={product ? centsToInput(product.priceCents) : undefined}
                 />
             </div>
 

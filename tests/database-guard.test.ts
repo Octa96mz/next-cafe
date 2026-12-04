@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { assertSeparateDatabase } from './helpers/database-guard'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { assertSeparateDatabase, assertTestDatabase } from './helpers/database-guard'
+import integrationConfig from './integration/vitest.config'
+
+const production = 'postgresql://usuario:falsa@db.example.com:5432/next_cafe'
 
 describe('assertSeparateDatabase', () => {
   it('aborta si la base de pruebas es la misma que la de la aplicacion', () => {
@@ -16,5 +19,61 @@ describe('assertSeparateDatabase', () => {
 
   it('permite base de pruebas sin DATABASE_URL', () => {
     expect(() => assertSeparateDatabase('postgres://a/test', undefined)).not.toThrow()
+  })
+})
+
+describe('assertTestDatabase', () => {
+  it.each([
+    ['sin variable', undefined],
+    ['variable vacia', ''],
+    ['URL invalida', 'no es una url'],
+    ['URL de produccion', production],
+    ['_test en el host y no en la base', 'postgresql://u@db_test.example.com/next_cafe'],
+    ['_test en los parametros', 'postgresql://u@db.example.com/next_cafe?schema=x_test'],
+    ['host sustituido por parametro', 'postgresql://u@localhost/next_cafe?host=db.example.com'],
+    ['host que empieza como uno local', 'postgresql://u@localhost.example.com/next_cafe'],
+    ['sin nombre de base', 'postgresql://u@localhost'],
+    ['otro protocolo', 'https://localhost/next_cafe_test'],
+  ])('rechaza: %s', (_caso, url) => {
+    expect(() => assertTestDatabase(url)).toThrow()
+  })
+
+  it.each([
+    'postgresql://u@localhost:5432/next_cafe_test',
+    'postgresql://u@127.0.0.1/next_cafe',
+    'postgresql://u@[::1]/next_cafe',
+    'postgres://u@db.example.com/next_cafe_test',
+  ])('acepta %s', (url) => {
+    expect(() => assertTestDatabase(url)).not.toThrow()
+  })
+
+  it('no repite la clave en el mensaje de error', () => {
+    expect(() => assertTestDatabase('postgresql://u:secreta@[mal/next_cafe')).toThrow(
+      /^(?!.*secreta)/,
+    )
+  })
+})
+
+describe('preparacion de los tests de integracion', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('la configuracion de integracion carga el guard antes de los tests', () => {
+    expect(integrationConfig.test?.setupFiles).toContain('tests/integration/setup.ts')
+  })
+
+  it('aborta con una URL de produccion', async () => {
+    vi.stubEnv('TEST_DATABASE_URL', production)
+    vi.stubEnv('DATABASE_URL', undefined)
+
+    await expect(import('./integration/setup')).rejects.toThrow(/_test/)
+  })
+
+  it('aborta sin TEST_DATABASE_URL', async () => {
+    vi.stubEnv('TEST_DATABASE_URL', undefined)
+
+    await expect(import('./integration/setup')).rejects.toThrow(/no esta definida/)
   })
 })

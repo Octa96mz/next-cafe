@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Product } from '@prisma/client'
 import { useStore } from '@/src/store'
 
-const latte = { id: 1, name: 'Latte', price: 4 } as unknown as Product
-const mocha = { id: 2, name: 'Mocha', price: 5 } as unknown as Product
+const latte = { id: 1, name: 'Latte', priceCents: 4 } as unknown as Product
+const mocha = { id: 2, name: 'Mocha', priceCents: 5 } as unknown as Product
 
 describe('store del pedido', () => {
   beforeEach(() => {

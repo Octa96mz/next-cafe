@@ -5,6 +5,8 @@ import EditProductForm from "@/components/products/EditProductForm"
 import ProductForm from "@/components/products/ProductForm"
 import GoBackButton from "@/components/ui/GoBackButton"
 
+export const dynamic = "force-dynamic"
+
 async function getProductById(id: number) {
   const product = await prisma.product.findUnique({
     where: {
