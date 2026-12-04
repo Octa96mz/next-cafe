@@ -2,10 +2,12 @@ import { z } from 'zod';
 
 const MAX_DATABASE_INT = 2147483647
 
-const databaseId = z.number()
-    .int('Producto no válido')
-    .positive('Producto no válido')
-    .max(MAX_DATABASE_INT, 'Producto no válido')
+const databaseIdWith = (message: string) => z.number()
+    .int(message)
+    .positive(message)
+    .max(MAX_DATABASE_INT, message)
+
+const databaseId = databaseIdWith('Producto no válido')
 
 export const ProductIdSchema = databaseId
 
@@ -62,6 +64,7 @@ export const ProductSchema = z.object({
 
   categoryId: z.coerce.number({
     message: "La Categoría es Obligatoria y debe ser un número válido",
-  }).min(1, { message: "La Categoría es Obligatoria" }),
+  }).min(1, { message: "La Categoría es Obligatoria" })
+    .pipe(databaseIdWith("La Categoría no es válida")),
   image: z.string({ message: "La Imagen es Obligatoria" }).min(1, { message: "La Imagen es Obligatoria" })
 }).transform(({ price, ...product }) => ({ ...product, priceCents: price }))

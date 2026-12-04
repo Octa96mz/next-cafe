@@ -13,8 +13,25 @@ describe('assertSeparateDatabase', () => {
     expect(() => assertSeparateDatabase(undefined, 'postgres://a/db')).toThrow()
   })
 
-  it('permite bases distintas', () => {
-    expect(() => assertSeparateDatabase('postgres://a/test', 'postgres://a/db')).not.toThrow()
+  it.each([
+    ['puerto por defecto omitido', 'postgresql://a@localhost/x_test', 'postgresql://b@localhost:5432/x_test'],
+    ['host en mayusculas y parametros', 'postgresql://a@localhost/x_test', 'postgres://a@LOCALHOST/x_test?schema=public'],
+  ])('aborta si es la misma base escrita de otra forma: %s', (_caso, testUrl, appUrl) => {
+    expect(() => assertSeparateDatabase(testUrl, appUrl)).toThrow(/coincide/)
+  })
+
+  it('aborta si DATABASE_URL no se puede analizar, sin repetir la clave', () => {
+    expect(() => assertSeparateDatabase('postgres://a/test', 'postgresql://u:secreta@[mal/db')).toThrow(
+      /^(?!.*secreta).*DATABASE_URL no es una URL valida/,
+    )
+  })
+
+  it.each([
+    ['otra base', 'postgres://a/db'],
+    ['otro puerto', 'postgres://a:5433/test'],
+    ['otro host', 'postgres://b/test'],
+  ])('permite bases distintas: %s', (_caso, appUrl) => {
+    expect(() => assertSeparateDatabase('postgres://a/test', appUrl)).not.toThrow()
   })
 
   it('permite base de pruebas sin DATABASE_URL', () => {
@@ -34,14 +51,18 @@ describe('assertTestDatabase', () => {
     ['host que empieza como uno local', 'postgresql://u@localhost.example.com/next_cafe'],
     ['sin nombre de base', 'postgresql://u@localhost'],
     ['otro protocolo', 'https://localhost/next_cafe_test'],
+    ['base local sin _test', 'postgresql://u@localhost/next_cafe'],
+    ['base local sin _test con puerto', 'postgresql://u@127.0.0.1:5432/next_cafe'],
+    ['base local sin _test sin puerto', 'postgresql://u@127.0.0.1/next_cafe'],
+    ['base local sin _test en IPv6', 'postgresql://u@[::1]/next_cafe'],
   ])('rechaza: %s', (_caso, url) => {
     expect(() => assertTestDatabase(url)).toThrow()
   })
 
   it.each([
     'postgresql://u@localhost:5432/next_cafe_test',
-    'postgresql://u@127.0.0.1/next_cafe',
-    'postgresql://u@[::1]/next_cafe',
+    'postgresql://u@127.0.0.1/next_cafe_test',
+    'postgresql://u@[::1]/next_cafe_test',
     'postgres://u@db.example.com/next_cafe_test',
   ])('acepta %s', (url) => {
     expect(() => assertTestDatabase(url)).not.toThrow()

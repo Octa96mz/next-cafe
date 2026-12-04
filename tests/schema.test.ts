@@ -23,6 +23,14 @@ describe('ProductSchema', () => {
     expect(result.success).toBe(false)
   })
 
+  it.each(['1.5', '1e400', '2147483648'])('rechaza la categoria "%s"', (categoryId) => {
+    expect(ProductSchema.safeParse({ ...validProduct, categoryId }).success).toBe(false)
+  })
+
+  it('acepta el mayor id de categoria que admite la base', () => {
+    expect(ProductSchema.parse({ ...validProduct, categoryId: '2147483647' }).categoryId).toBe(2147483647)
+  })
+
   it.each(['0', '0,00', '-5', '1.999', 'abc', '1e3', '', '123456'])('rechaza el precio "%s"', (price) => {
     expect(ProductSchema.safeParse({ ...validProduct, price }).success).toBe(false)
   })
