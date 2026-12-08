@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { getImagePath } from '@/src/utils'
+import { centsToInput, formatCurrency, getImagePath } from '@/src/utils'
+
+describe('importes en centimos', () => {
+  it('formatea centimos como moneda', () => {
+    expect(formatCurrency(5990)).toBe('$59.90')
+  })
+
+  it('muestra el precio editable con dos decimales', () => {
+    expect(centsToInput(1990)).toBe('19.90')
+  })
+})
 
 describe('getImagePath', () => {
   it('devuelve tal cual una URL de Cloudinary', () => {

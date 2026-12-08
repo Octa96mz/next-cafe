@@ -22,7 +22,10 @@ export const prismaMock = {
   },
 }
 
+export const transactionMock = vi.fn()
+
 export function resetPrismaMock() {
+  transactionMock.mockReset()
   for (const model of Object.values(prismaMock)) {
     for (const method of Object.values(model)) {
       method.mockReset()

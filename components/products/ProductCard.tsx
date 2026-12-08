@@ -22,7 +22,7 @@ const imagePath = getImagePath(product.image ?? '/default.jpg')
       <div className="p-5">
         <h3 className="text-2l font-bold">{product.name}</h3>
         <p className="mt-5 font-black text text-amber-500">
-          {formatCurrency(product.price)}
+          {formatCurrency(product.priceCents)}
         </p>
         <AddProductButton
           product={product}

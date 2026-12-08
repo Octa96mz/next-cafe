@@ -5,37 +5,24 @@ import{ useStore } from '@/src/store';
 import ProductDetails from './ProductDetails';
 import { formatCurrency } from '@/src/utils';
 import { createOrder } from '@/actions/create-order-action';
-import { OrderSchema } from '@/src/schema';
+import { submitOrder } from '@/src/utils/submit-order';
 
 export default function OrderSummary() {
   const order = useStore((state) => state.order);
   const clearOrder = useStore((state) => state.clearOrder);
 
-  const total = useMemo(() => order.reduce((total, item) =>total + (item.quantity * item.price), 0) ,[order]);
+  const total = useMemo(() => order.reduce((total, item) =>total + (item.quantity * item.priceCents), 0) ,[order]);
 
   const handleCreateOrder = async (formData : FormData) =>{
-
-    const data ={
-      name: formData.get('name'),
-      total,
-      order
-    }
-    const result = OrderSchema.safeParse(data)
-    if(!result.success){
-      result.error.issues.forEach((issue) => {
-        toast.error(issue.message);
-    })
-    return
-    }
-
-    const response = await createOrder(data)
-     if(response?.errors){
+    const response = await submitOrder(formData.get('name'), order, createOrder)
+    if(!response.ok){
       response.errors.forEach((issue) => {
         toast.error(issue.message);
-    })
-     }
-     toast.success('Pedido realizado correctamente')
-      clearOrder();
+      })
+      return
+    }
+    toast.success('Pedido realizado correctamente')
+    clearOrder();
   }
   return (
     <aside className="h-screen overflow-y-scroll md:w-64 lg:w-96 p-5">

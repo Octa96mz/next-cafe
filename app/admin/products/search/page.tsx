@@ -3,6 +3,8 @@ import Heading from "@/components/ui/Heading";
 import { prisma } from "@/src/lib/prisma";
 import ProductSearchForm from '@/components/products/ProductSearchForm';
 
+export const dynamic = "force-dynamic"
+
 async function searchProduct(searchTerm: string) {
     const products = await prisma.product.findMany({
         where: {
