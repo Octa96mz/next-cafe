@@ -1,4 +1,4 @@
-import { prisma } from "@/src/lib/prisma"
+import { getProductById } from "@/src/lib/admin-data"
 import { notFound } from "next/navigation"
 import Heading from "@/components/ui/Heading"
 import EditProductForm from "@/components/products/EditProductForm"
@@ -7,26 +7,15 @@ import GoBackButton from "@/components/ui/GoBackButton"
 
 export const dynamic = "force-dynamic"
 
-async function getProductById(id: number) {
-  const product = await prisma.product.findUnique({
-    where: {
-      id
-    }
-  })
-  if (!product) {
-    notFound()
-  }
-  return product
-}
-
 
 export default async function EditProductsPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params; // 👈 importante: await params
+  const { id } = await params;
   const product = await getProductById(Number(id));
+  if (!product) notFound();
 
   return (
     <>

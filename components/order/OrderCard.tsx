@@ -1,6 +1,7 @@
 import { OrderWithProducts } from "@/src/types";
 import { formatCurrency } from "@/src/utils";
 import { completeOrder } from "@/actions/complete-order-action";
+import { useReadOnly } from "@/components/admin/ReadOnlyContext";
 
 type OrderCardProps = {
     order: OrderWithProducts;
@@ -8,7 +9,7 @@ type OrderCardProps = {
 
 
 export default function OrderCard({ order } : OrderCardProps) {
-
+    const readOnly = useReadOnly()
 
     return (
         <section
@@ -44,7 +45,8 @@ export default function OrderCard({ order } : OrderCardProps) {
                 />
                 <input
                     type="submit"
-                    className="bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase font-bold cursor-pointer"
+                    className="bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={readOnly}
                     value='Marcar Orden Completada'
                 />
             </form>
