@@ -5,10 +5,12 @@ import { readProductForm } from "@/src/utils/product-form"
 import { toast } from "react-toastify"
 import { createProducts } from "@/actions/create-product-action"
 import { useRouter } from "next/navigation"
+import { useReadOnly } from "@/components/admin/ReadOnlyContext"
 
 
 export default function AddProductForm({ Children }: { Children: React.ReactNode }) {
     const router = useRouter()
+    const readOnly = useReadOnly()
 
     const handleSubmit = async (formData: FormData) => {
         const data = readProductForm(formData)
@@ -42,7 +44,8 @@ export default function AddProductForm({ Children }: { Children: React.ReactNode
 
                 <input
                     type="submit"
-                    className='bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase'
+                    className='bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase disabled:opacity-50'
+                    disabled={readOnly}
                     value='Registrar Producto' />
 
             </form>

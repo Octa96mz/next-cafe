@@ -1,11 +1,8 @@
-import { prisma } from "@/src/lib/prisma"
+import { getCategories } from "@/src/lib/admin-data"
+import { readSession } from "@/src/lib/auth"
 import { centsToInput } from "@/src/utils"
 import ImageUpload from "./ImageUpload"
 import { Product } from "@prisma/client"
-
-async function getCategories() {
-    return await prisma.category.findMany()
-}
 
 type ProductFormProps = {
     product?: Product 
@@ -14,6 +11,7 @@ type ProductFormProps = {
 export default async function ProductForm({product}: ProductFormProps) {
 
     const categories = await getCategories()
+    const session = await readSession()
 
     return (
         <>
@@ -68,7 +66,7 @@ export default async function ProductForm({product}: ProductFormProps) {
                 </select>
             </div>
 
-            <ImageUpload image={product?.image ?? undefined} />
+            {session?.role === 'admin' && <ImageUpload image={product?.image ?? undefined} />}
 
         </>
     )

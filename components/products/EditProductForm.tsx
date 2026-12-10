@@ -6,12 +6,14 @@ import { toast } from "react-toastify"
 import { useRouter } from "next/navigation"
 import { updateProduct } from "@/actions/update-product-action"
 import { useParams } from "next/navigation"
+import { useReadOnly } from "@/components/admin/ReadOnlyContext"
 
 
 
 export default function EditProductForm({ Children }: { Children: React.ReactNode }) {
     const router = useRouter()
     const params = useParams()
+    const readOnly = useReadOnly()
     const id = +params.id!
 
     const handleSubmit = async (formData: FormData) => {
@@ -47,7 +49,8 @@ export default function EditProductForm({ Children }: { Children: React.ReactNod
 
                 <input
                     type="submit"
-                    className='bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase'
+                    className='bg-indigo-600 hover:bg-indigo-800 text-white w-full mt-5 p-3 uppercase disabled:opacity-50'
+                    disabled={readOnly}
                     value='Guardar Cambios' />
 
             </form>

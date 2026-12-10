@@ -1,6 +1,6 @@
 import { formatCurrency } from "@/src/utils"
 import Link from "next/link"
-import { ProductsWithCategory } from "@/app/admin/products/page"
+import type { ProductsWithCategory } from "@/src/lib/admin-data"
 
 
 type ProductTableProps = {

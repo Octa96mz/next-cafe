@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prismaMock, resetPrismaMock } from './helpers/prisma'
 import { revalidatePathMock } from './helpers/next-cache'
+import { setSessionCookie } from './helpers/next-headers'
+import { tokenFor, useSecret } from './helpers/session'
+
+vi.mock('next/headers', async () => {
+  const { cookieStoreMock } = await import('./helpers/next-headers')
+  return { cookies: async () => cookieStoreMock }
+})
 
 vi.mock('@/src/lib/prisma', async () => {
   const { prismaMock } = await import('./helpers/prisma')
@@ -23,7 +30,9 @@ function formWith(orderId: string) {
 describe('completeOrder', () => {
   let consoleError: ReturnType<typeof vi.spyOn>
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    useSecret()
+    setSessionCookie(await tokenFor('admin'))
     resetPrismaMock()
     revalidatePathMock.mockReset()
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -31,6 +40,7 @@ describe('completeOrder', () => {
 
   afterEach(() => {
     consoleError.mockRestore()
+    vi.unstubAllEnvs()
   })
 
   it('actualiza el pedido y revalida con un id valido', async () => {
